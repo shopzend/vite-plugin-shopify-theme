@@ -1,9 +1,8 @@
-minimumReleaseAgeExclude:
-  - vite-plus@1.2.0
+catalog:
+  "@types/node": ^26.6.12
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
+  vite-plus: 1.11.0
 overrides:
-  "vite@*": npm:@voidzero-dev/vite-plus-core@1.2.0
-peerDependencyRules:
-  allowAny:
-    - vite
-  allowedVersions:
-    vite: "*"
+  "vite@*": npm:@voidzero-dev/vite-plus-core@8.4.2000
+  "obuild@0.4.45>rolldown-plugin-dts": 0.31.0
+  "obuild@0.4.45>rolldown": 1.5.0

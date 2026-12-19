@@ -54,7 +54,7 @@ runs:
         tar -C "$plugin_root" --exclude=./.git --exclude=./node_modules -cf - . \
           | tar -C toolkit/vite-plugin-shopify-theme -xf -
     - name: Install Vite+
-      uses: voidzero-dev/setup-vp@v1.21.1
+      uses: voidzero-dev/setup-vp@v1.23.1
       with:
         working-directory: toolkit
         node-version: lts

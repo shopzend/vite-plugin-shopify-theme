@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       # Node 取最新 LTS，不在仓库固定版本
-      - uses: voidzero-dev/setup-vp@v1.21.1
+      - uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version: lts
 
