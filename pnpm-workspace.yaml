@@ -1,8 +1,16 @@
 catalog:
   "@types/node": ^26.6.12
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
-  vite-plus: 1.11.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
 overrides:
+  # Point every transitive `vite` request at vite-plus-core, the package the `vite` catalog entry
+  # aliases. The original reason was not recorded (added in 01b0cca). The lockfile currently
+  # resolves only the catalog version, never 8.4.2000.
+  # Remove when `vite` no longer aliases vite-plus-core, or once installs resolve no second
+  # Vite without it.
   "vite@*": npm:@voidzero-dev/vite-plus-core@8.4.2000
+  # obuild 0.4.45 depends on rolldown-plugin-dts ^0.28.8, whose TypeScript peer range stops at
+  # ~7.0.0 while this package uses 7.1. 0.31.0 accepts ~7.1.0-0 and needs rolldown ^1.5.0.
+  # Remove both once obuild is 0.4.46 or later, which declares ^0.31.2 and ^1.5.1 itself.
   "obuild@0.4.45>rolldown-plugin-dts": 0.31.0
   "obuild@0.4.45>rolldown": 1.5.0
