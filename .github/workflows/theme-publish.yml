@@ -8,6 +8,10 @@ on:
       toolkit-ref:
         type: string
         default: main
+      demo-only:
+        description: Publish demo without installation settings or release builds
+        type: boolean
+        default: false
       release-sha:
         description: Reviewed main revision for a manual installation build
         type: string
@@ -32,6 +36,7 @@ jobs:
       cancel-in-progress: false
     env:
       SHOPIFY_CLI_NO_ANALYTICS: "1"
+      DEMO_ONLY: ${{ inputs.demo-only }}
     steps:
       - name: Validate trigger
         env:
@@ -40,6 +45,7 @@ jobs:
           case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
             push:refs/heads/main) target=demo ;;
             workflow_dispatch:refs/heads/main)
+              [[ "$DEMO_ONLY" == false ]] || { echo "::error::This theme only publishes demo"; exit 1; }
               [[ "$REVIEWED" == "$GITHUB_SHA" ]] || { echo "::error::Review the current main SHA first"; exit 1; }
               target=release ;;
             *) exit 1 ;;

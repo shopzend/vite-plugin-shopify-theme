@@ -15,7 +15,11 @@ current() {
 }
 [[ "${GITHUB_ACTIONS:-}" == true && "$event" =~ ^[0-9a-f]{40}$ ]] || die "CI only"
 [[ "$(repo branch --show-current)" == main && -z "$(repo status --porcelain)" ]] || die "expected a clean main"
-repo ls-files --error-unmatch .github/installation.json >/dev/null || die "migrate demo content and review installation defaults before enabling publishing"
+if [[ "${DEMO_ONLY:-false}" == true ]]; then
+  [[ "$target" == demo ]] || die "this theme only publishes demo"
+else
+  repo ls-files --error-unmatch .github/installation.json >/dev/null || die "migrate demo content and review installation defaults before enabling publishing"
+fi
 main="$(repo rev-parse HEAD)"
 demo="$(tip demo)"
 release="$(tip release)"

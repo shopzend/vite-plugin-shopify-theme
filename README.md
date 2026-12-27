@@ -243,8 +243,9 @@ For themes with a development branch and separate demo and installation outputs,
 [theme-publish.yml](.github/workflows/theme-publish.yml). A push to `main` builds `demo`.
 Manually merge editor changes from `demo` into `main` before publishing either output.
 Dispatch on `main` with the reviewed `release-sha` to build `release` separately.
-The toolkit must supply the JSON checks and
-installation settings conversion invoked by [the publishing script](scripts/publish-theme.sh).
+For themes that only need a demo, set `demo-only: true` and omit the manual trigger.
+The toolkit supplies the JSON checks and installation settings conversion invoked by
+[the publishing script](scripts/publish-theme.sh).
 
 Themes with a separate candidate review call the shared [build](.github/workflows/theme-build.yml),
 [promote](.github/workflows/theme-promote.yml), and [package](.github/workflows/theme-package.yml)
