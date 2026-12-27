@@ -241,8 +241,9 @@ Without splitting the build keeps the flat single-file shape. With splitting:
 
 For themes with a development branch and separate demo and installation outputs, call
 [theme-publish.yml](.github/workflows/theme-publish.yml). A push to `main` builds `demo`.
-Editor changes on `demo` sync back to `main`. Dispatch on `main` with the reviewed
-`release-sha` to build `release` separately. The toolkit must supply the JSON checks and
+Manually merge editor changes from `demo` into `main` before publishing either output.
+Dispatch on `main` with the reviewed `release-sha` to build `release` separately.
+The toolkit must supply the JSON checks and
 installation settings conversion invoked by [the publishing script](scripts/publish-theme.sh).
 
 Themes with a separate candidate review call the shared [build](.github/workflows/theme-build.yml),

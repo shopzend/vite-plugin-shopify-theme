@@ -23,6 +23,8 @@ permissions:
 
 jobs:
   publish:
+    # Older demo snapshots may still call this workflow on editor pushes.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
@@ -37,7 +39,6 @@ jobs:
         run: |
           case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
             push:refs/heads/main) target=demo ;;
-            push:refs/heads/demo) target=sync ;;
             workflow_dispatch:refs/heads/main)
               [[ "$REVIEWED" == "$GITHUB_SHA" ]] || { echo "::error::Review the current main SHA first"; exit 1; }
               target=release ;;
@@ -55,6 +56,6 @@ jobs:
           ref: main
           fetch-depth: 0
           path: toolkit/theme-ci
-      - name: Reconcile editor settings, check and publish
+      - name: Check for pending demo changes and publish
         working-directory: toolkit
         run: bash vite-plugin-shopify-theme/scripts/publish-theme.sh "$TARGET" "$GITHUB_SHA"
