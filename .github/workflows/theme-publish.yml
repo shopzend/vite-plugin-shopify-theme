@@ -1,0 +1,60 @@
+name: Publish theme
+on:
+  workflow_call:
+    inputs:
+      toolkit-repo:
+        required: true
+        type: string
+      toolkit-ref:
+        type: string
+        default: main
+      release-sha:
+        description: Reviewed main revision for a manual installation build
+        type: string
+        default: ""
+    secrets:
+      toolkit-ssh-key:
+        required: false
+      toolkit-token:
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: theme-publish-${{ github.repository }}-${{ github.ref }}-${{ github.event_name }}
+      cancel-in-progress: false
+    env:
+      SHOPIFY_CLI_NO_ANALYTICS: "1"
+    steps:
+      - name: Validate trigger
+        env:
+          REVIEWED: ${{ inputs.release-sha }}
+        run: |
+          case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
+            push:refs/heads/main) target=demo ;;
+            push:refs/heads/demo) target=sync ;;
+            workflow_dispatch:refs/heads/main)
+              [[ "$REVIEWED" == "$GITHUB_SHA" ]] || { echo "::error::Review the current main SHA first"; exit 1; }
+              target=release ;;
+            *) exit 1 ;;
+          esac
+          echo "TARGET=$target" >> "$GITHUB_ENV"
+      - uses: shopzend/vite-plugin-shopify-theme/.github/actions/toolchain@main
+        with:
+          toolkit-repo: ${{ inputs.toolkit-repo }}
+          toolkit-ref: ${{ inputs.toolkit-ref }}
+          toolkit-ssh-key: ${{ secrets.toolkit-ssh-key }}
+          toolkit-token: ${{ secrets.toolkit-token }}
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          path: toolkit/theme-ci
+      - name: Reconcile editor settings, check and publish
+        working-directory: toolkit
+        run: bash vite-plugin-shopify-theme/scripts/publish-theme.sh "$TARGET" "$GITHUB_SHA"

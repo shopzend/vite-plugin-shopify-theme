@@ -1,4 +1,4 @@
-# Reusable: package a version tag on the Demo branch, verify the archive and the tracked runtime
+# Reusable: package a version tag on the configured branch, verify the archive and the tracked runtime
 # files, and save the ZIP with its manifest as a release. Called from a theme repository.
 name: Theme package
 on:
@@ -68,6 +68,13 @@ jobs:
         working-directory: toolkit/theme-ci
         run: |
           git merge-base --is-ancestor HEAD "origin/$DEMO_BRANCH"
+          if [[ "$DEMO_BRANCH" == release ]]; then
+            source_sha="$(git log -1 --format='%(trailers:key=Theme-Source,valueonly)')"
+            if [[ "$(git log -1 --format=%s)" != "Publish release" || "$source_sha" != "$(git rev-parse HEAD^1)" ]]; then
+              echo "::error::Tag the reviewed installation build, not a source or demo commit."
+              exit 1
+            fi
+          fi
           version="$(jq -r '.[0].theme_version' config/settings_schema.json)"
           if [[ "$RELEASE_TAG" != "v$version" ]]; then
             echo "::error::Tag $RELEASE_TAG does not match theme_version $version."
