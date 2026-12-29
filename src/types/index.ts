@@ -46,6 +46,11 @@ export interface ShopifyThemeOptions {
    */
   parallelWarn?: number | false;
   /**
+   * dev 下拦截 Shopify 隐私横幅的同源请求，避免开着店面密码的店铺预览中途整站跳到 /password；
+   * 默认 true。开启时横幅在 dev 预览里不显示；店铺没有密码且需要在 dev 里查看横幅时传 false。
+   */
+  consentGuard?: boolean;
+  /**
    * 店铺当前上线版本对应的 Git ref（如 GitHub 集成连接 main 时的 "origin/main"）。
    * 设置后，发布门禁要求上下文 JSON 引用的 section / block 已在该版本的 parent 中——
    * Shopify GitHub 同步先于 parent 校验上下文 JSON。默认不设置，只校验本地一致性。
@@ -66,6 +71,7 @@ export type ResolvedOptions = ShopifyThemeOptions &
       | "fullReload"
       | "devOrigin"
       | "parallelWarn"
+      | "consentGuard"
       | "debug"
     >
   >;

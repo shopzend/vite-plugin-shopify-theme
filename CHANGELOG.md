@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Add the `consentGuard` option, on by default. On password-protected stores, requests from
+  Shopify's privacy banner made `shopify theme dev` (seen with CLI 5.2.9) lose its storefront
+  session and redirect every page to `/password`. The dev Mixer now blocks those requests; other
+  Storefront API requests and production output are unchanged.
+
 ## 0.4.0 - 2026-11-15
 
 - Add optional per-theme icon generation from locally installed Iconify collections, including

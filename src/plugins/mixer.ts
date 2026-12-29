@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import type { Plugin, Rolldown } from "vite";
 import type { ThemeRuntime } from "../runtime";
 import { resolveDevOrigin } from "../run/dev-origin";
+import { consentGuardTag } from "./consent-guard";
 import { clearSkip, indexFile, isGitRepository, type SkipState, skipState } from "../utils/git";
 
 export const MIXER_FORMAT_VERSION = 1;
@@ -120,6 +121,7 @@ export default function mixer(runtime: ThemeRuntime): Plugin {
         // /@vite/client 必须显式注入（Vite backend-integration 约定）：full-reload 与 HMR
         // 的 WebSocket 全靠它建立，不能指望 entry 模块图里恰好传递性加载了 client。
         const tags = [devScriptTag(origin, "@vite/client"), devScriptTag(origin, context.entry)];
+        if (runtime.options.consentGuard) tags.unshift(consentGuardTag());
         log.debug("dev snippet ->", snippetViteMixer());
         writeSnippet(tags, marker("dev"));
       });

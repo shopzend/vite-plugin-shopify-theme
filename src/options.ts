@@ -11,6 +11,7 @@ const DEFAULTS = {
   fullReload: [],
   devOrigin: "local",
   parallelWarn: 0,
+  consentGuard: true,
   debug: false,
 } satisfies Partial<ShopifyThemeOptions>;
 
@@ -24,6 +25,7 @@ export function resolveThemeOptions(options: ShopifyThemeOptions): ResolvedOptio
     fullReload: options.fullReload ?? DEFAULTS.fullReload,
     devOrigin: options.devOrigin ?? DEFAULTS.devOrigin,
     parallelWarn: options.parallelWarn ?? DEFAULTS.parallelWarn,
+    consentGuard: options.consentGuard ?? DEFAULTS.consentGuard,
     debug: options.debug ?? DEFAULTS.debug,
   };
 }
