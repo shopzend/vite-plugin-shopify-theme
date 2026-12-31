@@ -55,7 +55,7 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "jiti": "^2.7.0",
-    "obuild": "^0.4.45",
+    "obuild": "^0.4.46",
     "typescript": "^7.1.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"
