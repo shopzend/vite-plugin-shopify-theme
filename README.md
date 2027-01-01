@@ -146,6 +146,25 @@ abandoned by a killed process, acquisition fails closed and reports the guard pa
 - production form references Shopify `asset_url` assets;
 - development form references the local Vite server and `/@vite/client`.
 
+When wiring a new `layout/theme.liquid`, the plugin uses two render positions if it finds
+`{{ content_for_header }}` on its own line. It preserves existing asset renders. Use the same
+two positions in existing layouts and other templates that load Mixer after Shopify's header.
+A cached privacy banner can start its request as soon as the browser parses
+`content_for_header`. Keep the synchronous preview guard ahead of it and the assets at their
+usual position, after any scripts that register components.
+
+```liquid
+{% render 'vite-mixer', mixer_phase: 'guard' %}
+{{ content_for_header }}
+{% render 'theme-scripts' %}
+{% render 'vite-mixer', mixer_phase: 'assets' %}
+```
+
+The guard position emits no scripts in production or with `consentGuard: false`. A single
+`{% render 'vite-mixer' %}` still emits both parts together. Regenerate the snippet with
+the updated plugin before using the two positions. Older snippets ignore the parameter
+and would load the assets twice.
+
 For a Git-backed theme, development requires a tracked Mixer Snippet. By default its indexed
 content must also contain the current production form. The first-time workflow is therefore:
 

@@ -24,12 +24,13 @@ function fixture() {
   return { root, themePath, snippet: join(themePath, REL) };
 }
 
-function plugins(themePath: string, devOrigin?: string) {
+function plugins(themePath: string, devOrigin?: string, consentGuard?: boolean) {
   return [
     shopifyTheme({
       themePath,
       entry: "src/main.ts",
       devOrigin,
+      consentGuard,
       branchPrefix: false,
       fullReload: false,
       parallelWarn: false,
@@ -61,8 +62,69 @@ describe("Mixer Snippet lifecycle through shopifyTheme()", () => {
     const content = readFileSync(snippet, "utf8");
     expect(content).toContain("vite-plugin-shopify-theme:mixer:prod:v1");
     expect(content).toContain("asset_url");
+    expect(content).toMatch(/{% unless mixer_phase == 'guard' %}[^]*asset_url[^]*{% endunless %}/);
+    expect(content).not.toContain("consentManagement");
     expect(content).not.toContain("/@vite/client");
   });
+
+  it.each([true, false])(
+    "keeps the early guard separate from dev modules (consentGuard=%s)",
+    async (enabled) => {
+      const { root, themePath, snippet } = fixture();
+      const layout = join(themePath, "layout", "theme.liquid");
+      const source = [
+        "<head>",
+        "{% render 'vite-mixer', mixer_phase: 'guard' %}",
+        "{{ content_for_header }}",
+        "{% render 'theme-scripts' %}",
+        "{% render 'vite-mixer', mixer_phase: 'assets' %}",
+        "</head>",
+      ].join("\n");
+      writeFileSync(layout, source);
+      const server = await createServer({
+        root,
+        configFile: false,
+        logLevel: "silent",
+        plugins: plugins(themePath, undefined, enabled),
+        server: { host: "127.0.0.1", port: 0 },
+      });
+      try {
+        await server.listen();
+        expect(readFileSync(layout, "utf8")).toBe(source);
+        const content = readFileSync(snippet, "utf8");
+        const [early, assets] = content.split("{% unless mixer_phase == 'guard' %}");
+        expect(early).not.toContain('type="module"');
+        if (enabled) {
+          expect(early).toMatch(
+            /{% unless mixer_phase == 'assets' %}\s*<script>[^]*consentManagement[^]*<\/script>\s*{% endunless %}/,
+          );
+        } else {
+          expect(early).not.toContain("<script>");
+        }
+        expect(assets).not.toContain("consentManagement");
+        expect(assets).toMatch(/\/@vite\/client[^]*\/src\/main\.ts[^]*{% endunless %}/);
+      } finally {
+        await server.close();
+      }
+    },
+  );
+
+  it.each([true, false])(
+    "installs early protection once when wiring a layout (existing guard=%s)",
+    async (existing) => {
+      const { root, themePath } = fixture();
+      const layout = join(themePath, "layout", "theme.liquid");
+      const prefix = "<head>\n{% comment %}\n  {{ content_for_header }}\n{% endcomment %}\n";
+      const guard = "  {% render 'vite-mixer', mixer_phase: 'guard' %}\n";
+      const header = "  {{- content_for_header -}}\n";
+      const assets = "  {% render 'vite-mixer', mixer_phase: 'assets' %}\n";
+      writeFileSync(layout, prefix + (existing ? guard : "") + header + "</head>\n");
+      for (let i = 0; i < 2; i++) {
+        await build({ root, configFile: false, logLevel: "silent", plugins: plugins(themePath) });
+        expect(readFileSync(layout, "utf8")).toBe(prefix + guard + header + assets + "</head>\n");
+      }
+    },
+  );
 
   it("first dev rejects an untracked Mixer Snippet", async () => {
     const { root, themePath, snippet } = fixture();

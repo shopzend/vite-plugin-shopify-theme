@@ -82,6 +82,13 @@ describe("verifyProductionTheme", () => {
     expect(verifyProductionTheme(missingRender, "vite-mixer.liquid")).toEqual([
       expect.stringContaining("does not render vite-mixer"),
     ]);
+
+    const guardOnly = makeTheme({
+      "layout/theme.liquid": `{%- render "vite-mixer", mixer_phase: "guard" -%}`,
+    });
+    expect(verifyProductionTheme(guardOnly, "vite-mixer.liquid")).toEqual([
+      expect.stringContaining("does not render vite-mixer"),
+    ]);
   });
 
   it("flags unresolved build-time alias imports in assets JS only", () => {
